@@ -1758,37 +1758,6 @@ body {
   width: 100%;
 }
 
-/* Internship Carousel Viewport (Single Slide at a Time) */
-.internship-card-viewport {
-  width: 100%;
-  max-width: 820px;
-  min-height: 560px;
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  justify-content: center;
-}
-
-.single-internship-slide {
-  width: 100%;
-}
-
-/* Internship Slider Wrapper (Flanked by Left & Right Arrows) */
-.internship-slider-wrapper {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 24px;
-  margin: 20px 0;
-}
-
-@media (min-width: 768px) {
-  .internship-slider-wrapper {
-    gap: 12px;
-  }
-}
-
 .project-focus-card {
   position: relative;
   width: 100%;
