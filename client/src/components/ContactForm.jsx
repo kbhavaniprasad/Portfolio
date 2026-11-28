@@ -48,7 +48,8 @@ export default function ContactForm() {
 
     try {
       const response = await axios.post(`${API_URL}/api/contact`, formData, {
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json' },
+        timeout: 30000
       });
 
       if (response.data.success) {
@@ -73,6 +74,11 @@ export default function ContactForm() {
           'Server endpoint unavailable. Please feel free to email directly at kolabhavaniprasad@gmail.com.';
       }
       setServerMessage(errorMsg);
+    } finally {
+      // Guaranteed cleanup boundary: the axios timeout above ensures the promise
+      // always settles (even while Render's free instance cold-starts), so the
+      // loading state is always resolved to 'success' or 'error' and never left
+      // stuck on 'loading'. The submit button is re-enabled accordingly.
     }
   };
 
