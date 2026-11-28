@@ -60,9 +60,17 @@ export default function ContactForm() {
       }
     } catch (err) {
       setStatus('error');
-      const errorMsg =
-        err.response?.data?.error ||
-        'Server endpoint unavailable or rate limit reached. Please feel free to email directly at kolabhavaniprasad@gmail.com.';
+      let errorMsg;
+      if (err.response?.status === 429) {
+        errorMsg = err.response?.data?.error || 'Too many messages sent from this IP address. Please try again after 15 minutes.';
+      } else if (err.response?.status === 400) {
+        errorMsg = err.response?.data?.error || 'Please check your input and try again.';
+      } else if (err.response?.status === 500) {
+        errorMsg = err.response?.data?.error || 'Server encountered an error. Please feel free to email directly at kolabhavaniprasad@gmail.com.';
+      } else {
+        errorMsg = err.response?.data?.error ||
+          'Server endpoint unavailable. Please feel free to email directly at kolabhavaniprasad@gmail.com.';
+      }
       setServerMessage(errorMsg);
     }
   };

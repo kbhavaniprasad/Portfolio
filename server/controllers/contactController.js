@@ -1,6 +1,7 @@
 import { validationResult } from 'express-validator';
 import nodemailer from 'nodemailer';
 import Contact from '../models/Contact.js';
+import { isDBConnected } from '../config/db.js';
 
 /**
  * @desc    Submit contact message, save to MongoDB & send email notification
@@ -9,7 +10,7 @@ import Contact from '../models/Contact.js';
  */
 export const handleContactSubmit = async (req, res, next) => {
   try {
-    // 1. Honeypot check (field named "website_hp" or "botField" hidden from real humans)
+    // 1. Honeypot check (field named "website_hp" or "_gotcha" hidden from real humans)
     if (req.body.website_hp || req.body._gotcha) {
       // Silently ignore bot submissions with fake success to prevent automated retry
       return res.status(200).json({
@@ -30,16 +31,20 @@ export const handleContactSubmit = async (req, res, next) => {
 
     const { name, email, message } = req.body;
 
-    // 3. Save contact message to MongoDB Atlas if connected
+    // 3. Save contact message to MongoDB Atlas only if the database is connected
     let savedContact = null;
-    try {
-      savedContact = await Contact.create({
-        name: name.trim(),
-        email: email.trim().toLowerCase(),
-        message: message.trim()
-      });
-    } catch (dbErr) {
-      console.warn('⚠️ MongoDB save failed or skipped:', dbErr.message);
+    if (isDBConnected()) {
+      try {
+        savedContact = await Contact.create({
+          name: name.trim(),
+          email: email.trim().toLowerCase(),
+          message: message.trim()
+        });
+      } catch (dbErr) {
+        console.warn('⚠️ MongoDB save failed:', dbErr.message);
+      }
+    } else {
+      console.warn('⚠️ MongoDB not connected. Skipping database persistence.');
     }
 
     // 4. Send email notification via Nodemailer if credentials configured

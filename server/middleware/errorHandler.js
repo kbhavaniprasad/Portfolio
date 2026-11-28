@@ -8,11 +8,13 @@ export const notFoundHandler = (req, res, next) => {
 };
 
 export const errorHandler = (err, req, res, next) => {
-  const statusCode = res.statusCode === 200 ? 500 : res.statusCode;
+  // Rate limit errors from express-rate-limit carry a statusCode of 429
+  const statusCode = err.statusCode || (res.statusCode === 200 ? 500 : res.statusCode);
 
   console.error(`[API Error] ${err.message}`, {
     method: req.method,
     url: req.originalUrl,
+    statusCode,
     stack: process.env.NODE_ENV === 'production' ? undefined : err.stack
   });
 

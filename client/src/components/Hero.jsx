@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { FiDownload, FiArrowRight, FiChevronDown } from 'react-icons/fi';
+import { FiDownload, FiArrowRight } from 'react-icons/fi';
 import TypingName from './TypingName.jsx';
 import ProfileImage from './ProfileImage.jsx';
 import { portfolio } from '../data/portfolio.js';
@@ -131,18 +131,6 @@ export default function Hero({ scrollToSection }) {
         <div className="hero-right-column">
           <ProfileImage src={portfolio.photo} alt={portfolio.name} />
         </div>
-      </div>
-
-      {/* Scroll Down Indicator */}
-      <div className="scroll-indicator-container">
-        <button
-          onClick={() => scrollToSection('about')}
-          className="scroll-indicator-btn"
-          aria-label="Scroll to About section"
-        >
-          <span className="scroll-label">EXPLORE</span>
-          <FiChevronDown className="scroll-bounce-arrow" />
-        </button>
       </div>
     </section>
   );

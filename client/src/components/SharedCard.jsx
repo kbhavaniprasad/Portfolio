@@ -143,7 +143,7 @@ export default function SharedCard({
         {/* Technologies Applied Chips */}
         {item.techStack && item.techStack.length > 0 && (
           <div className="card-tech-footer">
-            <span className="tech-label">Technologies Applied:</span>
+            <span className="tech-label">Technologies Used:</span>
             <div className="tech-chips-row">
               {item.techStack.map((tech) => (
                 <span key={tech} className="tech-chip">

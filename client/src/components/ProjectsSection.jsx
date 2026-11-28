@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FiChevronLeft, FiChevronRight } from 'react-icons/fi';
 import ProjectCard from './ProjectCard.jsx';
@@ -10,15 +10,15 @@ export default function ProjectsSection() {
   const totalProjects = portfolio.projects.length;
   const touchStartX = useRef(null);
 
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     setDirection(1);
     setActiveIndex((prev) => (prev + 1) % totalProjects);
-  };
+  }, [totalProjects]);
 
-  const handlePrev = () => {
+  const handlePrev = useCallback(() => {
     setDirection(-1);
     setActiveIndex((prev) => (prev - 1 + totalProjects) % totalProjects);
-  };
+  }, [totalProjects]);
 
   // Keyboard navigation
   useEffect(() => {
@@ -30,6 +30,13 @@ export default function ProjectsSection() {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
+
+  // Auto-slide to the next project every 4 seconds (loops back to the first)
+  useEffect(() => {
+    const autoSlideInterval = setInterval(handleNext, 4000);
+
+    return () => clearInterval(autoSlideInterval);
+  }, [handleNext]);
 
   // Touch Swipe Handlers for Mobile
   const handleTouchStart = (e) => {
