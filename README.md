@@ -20,6 +20,7 @@ npm run start
 ```
 
 The client build is created in `client/dist`. Serve it from a static host such as Vercel or Netlify, and deploy `server/` as a Node service. Set `CLIENT_URL` on the API to the deployed client URL.
+On Vercel, set the frontend environment variable `APP_API_URL` to the deployed backend URL (for example, `https://portfolio-61qv.onrender.com`) and redeploy.
 
 ## Contact form configuration
 

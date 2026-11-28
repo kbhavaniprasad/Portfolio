@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import { FiSend, FiCheckCircle, FiAlertCircle, FiLoader } from 'react-icons/fi';
+import API_URL from '../config/api.js';
 
 export default function ContactForm() {
   const [formData, setFormData] = useState({
@@ -46,7 +47,7 @@ export default function ContactForm() {
     setServerMessage('');
 
     try {
-      const response = await axios.post('/api/contact', formData, {
+      const response = await axios.post(`${API_URL}/api/contact`, formData, {
         headers: { 'Content-Type': 'application/json' }
       });
 

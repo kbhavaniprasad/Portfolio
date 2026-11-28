@@ -25,7 +25,7 @@ export const portfolio = {
     github: "https://github.com/bhavani-prasad",
     linkedin: "https://www.linkedin.com/in/kola-bhavani-prasad-b5298a296/",
     email: "mailto:kolabhavaniprasad@gmail.com",
-    portfolio: "https://portfolio-frontend-rzmx.onrender.com",
+    portfolio: "https://portfolio-puce-beta-47.vercel.app",
     resume: "/resume.pdf"
   },
 
@@ -154,7 +154,7 @@ export const portfolio = {
         "Implemented instantaneous gesture-to-text conversion and vocalized speech synthesis to deliver fluid accessibility communication."
       ],
       github: "https://github.com/bhavani-prasad",
-      live: "https://portfolio-frontend-rzmx.onrender.com"
+      live: "https://portfolio-puce-beta-47.vercel.app"
     },
     {
       id: "api-key-manager",
@@ -180,7 +180,7 @@ export const portfolio = {
         "Engineered real-time audit logging in MongoDB to track key generation, usage metrics, rotation, and revocation events."
       ],
       github: "https://github.com/bhavani-prasad",
-      live: "https://portfolio-frontend-rzmx.onrender.com"
+      live: "https://portfolio-puce-beta-47.vercel.app"
     },
     {
       id: "ai-voice-agent",
@@ -206,7 +206,7 @@ export const portfolio = {
         "Built robust Express/Node.js REST services to store conversation logs, latency analytics, and structured call histories."
       ],
       github: "https://github.com/bhavani-prasad",
-      live: "https://portfolio-frontend-rzmx.onrender.com"
+      live: "https://portfolio-puce-beta-47.vercel.app"
     },
     {
       id: "smart-drone-agri",
@@ -231,7 +231,7 @@ export const portfolio = {
         "Designed targeted micro-spraying actuation logic to treat localized crop zones, substantially reducing pesticide wastage."
       ],
       github: "https://github.com/bhavani-prasad",
-      live: "https://portfolio-frontend-rzmx.onrender.com"
+      live: "https://portfolio-puce-beta-47.vercel.app"
     }
   ],
 

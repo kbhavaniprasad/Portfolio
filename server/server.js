@@ -23,7 +23,8 @@ app.use(
 const allowedOrigins = [
   process.env.CLIENT_URL || 'http://localhost:5173',
   'http://localhost:3000',
-  'https://portfolio-frontend-rzmx.onrender.com'
+  'https://portfolio-frontend-rzmx.onrender.com',
+  'https://portfolio-puce-beta-47.vercel.app'
 ];
 
 app.use(
