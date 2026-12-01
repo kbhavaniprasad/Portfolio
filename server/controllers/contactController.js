@@ -31,9 +31,17 @@ export const handleContactSubmit = async (req, res, next) => {
 
     const { name, email, message } = req.body;
 
-    // 3. Save contact message to MongoDB Atlas only if the database is connected
+    // 3. Save contact message to MongoDB Atlas.
+    // Persistence is required: never report success when the message has not been stored.
+    const dbConfigured = Boolean(process.env.MONGO_URI || process.env.MONGODB_URI);
     let savedContact = null;
-    if (isDBConnected()) {
+    if (dbConfigured) {
+      if (!isDBConnected()) {
+        return res.status(503).json({
+          success: false,
+          error: 'Database is not available. Please try again shortly.'
+        });
+      }
       try {
         savedContact = await Contact.create({
           name: name.trim(),
@@ -41,10 +49,14 @@ export const handleContactSubmit = async (req, res, next) => {
           message: message.trim()
         });
       } catch (dbErr) {
-        console.warn('⚠️ MongoDB save failed:', dbErr.message);
+        console.error('❌ MongoDB save failed:', dbErr.message);
+        return res.status(503).json({
+          success: false,
+          error: 'Unable to save your message. Please try again.'
+        });
       }
     } else {
-      console.warn('⚠️ MongoDB not connected. Skipping database persistence.');
+      console.warn('⚠️ MONGO_URI not configured. Skipping database persistence.');
     }
 
     // 4. Send email notification via Nodemailer if credentials configured
