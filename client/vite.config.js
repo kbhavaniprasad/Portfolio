@@ -9,6 +9,16 @@ export default defineConfig(({ mode }) => {
     define: {
       'import.meta.env.APP_API_URL': JSON.stringify(env.APP_API_URL || '')
     },
-    server: { proxy: { '/api': 'http://localhost:5000' } }
+    server: {
+      proxy: {
+        '/api': {
+          // Keep local API traffic pointed at Express. APP_API_URL is only for
+          // client builds and must not redirect the dev proxy to a deployment.
+          target: 'http://127.0.0.1:5000',
+          changeOrigin: true,
+          secure: false
+        }
+      }
+    }
   };
 });

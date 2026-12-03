@@ -2,15 +2,26 @@ import rateLimit from 'express-rate-limit';
 
 /**
  * Contact form rate limiter
- * Restricts an IP to 5 requests per 15-minute window to avoid spam/abuse
+ * Limits submissions per IP; development allows rapid local verification.
  */
 export const contactLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5, // Limit each IP to 5 contact submissions per windowMs
+  windowMs: process.env.NODE_ENV === 'production' ? 15 * 60 * 1000 : 60 * 1000,
+  max: process.env.NODE_ENV === 'production' ? 5 : 30,
   standardHeaders: true, // Return standard RateLimit-* headers
   legacyHeaders: false, // Disable X-RateLimit-* headers
+  // Count failed requests toward abuse protection, but allow routine local testing.
+  skipSuccessfulRequests: process.env.NODE_ENV !== 'production',
+  handler: (req, res, next, options) => {
+    const retryAfterSeconds = Math.ceil(options.windowMs / 1000);
+    res.set('Retry-After', String(retryAfterSeconds));
+    res.status(429).json({
+      success: false,
+      error: `Too many contact attempts. Please try again in ${Math.ceil(retryAfterSeconds / 60)} minutes.`,
+      retryAfter: retryAfterSeconds
+    });
+  },
   message: {
     success: false,
-    error: 'Too many messages sent from this IP address. Please try again after 15 minutes.'
+    error: 'Too many contact attempts. Please try again later.'
   }
 });

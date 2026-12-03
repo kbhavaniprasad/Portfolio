@@ -26,13 +26,12 @@ const contactSchema = new mongoose.Schema(
       minlength: [10, 'Message must be at least 10 characters long'],
       maxlength: [3000, 'Message cannot exceed 3000 characters']
     },
-    createdAt: {
-      type: Date,
-      default: Date.now
-    }
+    emailStatus: { type: String, enum: ['pending', 'sent', 'failed'], default: 'pending' },
+    emailSentAt: { type: Date, default: null },
+    emailError: { type: String, default: null }
   },
   {
-    timestamps: false,
+    timestamps: true,
     versionKey: false
   }
 );

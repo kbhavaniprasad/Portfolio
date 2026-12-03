@@ -1,9 +1,10 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import axios from 'axios';
 import { FiSend, FiCheckCircle, FiAlertCircle, FiLoader } from 'react-icons/fi';
 import API_URL from '../config/api.js';
 
 export default function ContactForm() {
+  const submittingRef = useRef(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -24,8 +25,8 @@ export default function ContactForm() {
     if (!formData.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
       errs.email = 'Please provide a valid email address.';
     }
-    if (!formData.message.trim() || formData.message.trim().length < 10) {
-      errs.message = 'Please enter a message of at least 10 characters.';
+    if (!formData.message.trim() || formData.message.trim().length < 10 || formData.message.trim().length > 3000) {
+      errs.message = 'Please enter a message between 10 and 3000 characters.';
     }
     setErrors(errs);
     return Object.keys(errs).length === 0;
@@ -41,18 +42,21 @@ export default function ContactForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submittingRef.current) return;
     if (!validate()) return;
 
+    submittingRef.current = true;
     setStatus('loading');
     setServerMessage('');
 
     try {
-      const response = await axios.post(`${API_URL}/api/contact`, formData, {
+      const { website_hp, ...contactDetails } = formData;
+      const response = await axios.post(`${API_URL}/api/contact`, { ...contactDetails, website_hp }, {
         headers: { 'Content-Type': 'application/json' },
         timeout: 30000
       });
 
-      if (response.data.success) {
+      if (response.data.success && response.data.data?.emailSent === true) {
         setStatus('success');
         setServerMessage(response.data.message || 'Thank you! Your message has been sent successfully.');
         setFormData({ name: '', email: '', message: '', website_hp: '' });
@@ -64,7 +68,7 @@ export default function ContactForm() {
       setStatus('error');
       let errorMsg;
       if (err.response?.status === 429) {
-        errorMsg = err.response?.data?.error || 'Too many messages sent from this IP address. Please try again after 15 minutes.';
+        errorMsg = err.response?.data?.error || 'Too many contact attempts. Please try again later.';
       } else if (err.response?.status === 400) {
         errorMsg = err.response?.data?.error || 'Please check your input and try again.';
       } else if (err.response?.status === 500) {
@@ -75,10 +79,7 @@ export default function ContactForm() {
       }
       setServerMessage(errorMsg);
     } finally {
-      // Guaranteed cleanup boundary: the axios timeout above ensures the promise
-      // always settles (even while Render's free instance cold-starts), so the
-      // loading state is always resolved to 'success' or 'error' and never left
-      // stuck on 'loading'. The submit button is re-enabled accordingly.
+      submittingRef.current = false;
     }
   };
 
@@ -106,6 +107,9 @@ export default function ContactForm() {
             id="name"
             name="name"
             required
+            maxLength={100}
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? 'name-error' : undefined}
             className="floating-input"
             value={formData.name}
             onChange={handleChange}
@@ -115,7 +119,7 @@ export default function ContactForm() {
             Your Name <span className="req-star">*</span>
           </label>
           <div className="field-focus-line" />
-          {errors.name && <span className="field-error-text">{errors.name}</span>}
+          {errors.name && <span id="name-error" className="field-error-text">{errors.name}</span>}
         </div>
 
         {/* Email Field with Floating Label & Focus Glow */}
@@ -125,6 +129,9 @@ export default function ContactForm() {
             id="email"
             name="email"
             required
+            maxLength={254}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? 'email-error' : undefined}
             className="floating-input"
             value={formData.email}
             onChange={handleChange}
@@ -134,7 +141,7 @@ export default function ContactForm() {
             Email Address <span className="req-star">*</span>
           </label>
           <div className="field-focus-line" />
-          {errors.email && <span className="field-error-text">{errors.email}</span>}
+          {errors.email && <span id="email-error" className="field-error-text">{errors.email}</span>}
         </div>
 
         {/* Message Field with Floating Label & Focus Glow */}
@@ -144,6 +151,9 @@ export default function ContactForm() {
             name="message"
             required
             rows={4}
+            maxLength={3000}
+            aria-invalid={Boolean(errors.message)}
+            aria-describedby={errors.message ? 'message-error' : undefined}
             className="floating-textarea"
             value={formData.message}
             onChange={handleChange}
@@ -152,19 +162,20 @@ export default function ContactForm() {
             Your Message <span className="req-star">*</span>
           </label>
           <div className="field-focus-line" />
-          {errors.message && <span className="field-error-text">{errors.message}</span>}
+          {errors.message && <span id="message-error" className="field-error-text">{errors.message}</span>}
         </div>
 
         {/* Submit Button with Loading State */}
         <button
           type="submit"
           disabled={status === 'loading'}
+          aria-live="polite"
           className="submit-form-btn"
         >
           {status === 'loading' ? (
             <>
               <FiLoader className="btn-spinner" />
-              <span>Transmitting...</span>
+              <span>Sending...</span>
             </>
           ) : (
             <>
@@ -177,14 +188,14 @@ export default function ContactForm() {
 
       {/* Toast / Alert Status Feedback */}
       {status === 'success' && (
-        <div className="contact-toast toast-success" role="alert">
+        <div className="contact-toast toast-success" role="status" aria-live="polite">
           <FiCheckCircle className="toast-icon" />
           <span>{serverMessage}</span>
         </div>
       )}
 
       {status === 'error' && (
-        <div className="contact-toast toast-error" role="alert">
+        <div className="contact-toast toast-error" role="alert" aria-live="assertive">
           <FiAlertCircle className="toast-icon" />
           <span>{serverMessage}</span>
         </div>
