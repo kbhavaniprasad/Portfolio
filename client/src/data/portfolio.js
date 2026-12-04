@@ -103,9 +103,9 @@ export const portfolio = {
   skills: {
     Frontend: [
       { name: "React.js", pct: 80, iconKey: "react", level: "Hooks, Router, State & Vitest" },
-      { name: "JavaScript (ES6+)", pct: 80, iconKey: "javascript", level: "Async/Await, Closures, DOM" },
+      { name: "JavaScript", pct: 80, iconKey: "javascript", level: "Async/Await, Closures, DOM" },
       { name: "HTML5 & CSS3", pct: 80, iconKey: "html5", level: "Semantic Markup & Responsive UI" },
-      { name: "Tailwind CSS", pct: 75, iconKey: "tailwind", level: "Utility-First Styling & Theming" }
+      //{ name: "Tailwind CSS", pct: 75, iconKey: "tailwind", level: "Utility-First Styling & Theming" }
     ],
     Backend: [
       { name: "Node.js", pct: 80, iconKey: "nodejs", level: "Event-Driven Asynchronous Runtime" },
@@ -118,7 +118,7 @@ export const portfolio = {
       { name: "SQL", pct: 60, iconKey: "sql", level: "Relational Modeling, Joins & Queries" }
     ],
     Tools: [
-      { name: "Python", pct: 70, iconKey: "python", level: "AI/ML, OpenCV & Scientific Scripting" },
+      { name: "Python", pct: 60, iconKey: "python", level: "AI/ML, OpenCV & Scientific Scripting" },
       //{ name: "TensorFlow & Keras", pct: 85, iconKey: "tensorflow", level: "Deep Neural Networks & Inference" },
       //{ name: "OpenCV & MediaPipe", pct: 86, iconKey: "opencv", level: "Computer Vision & Landmark Tracking" },
       { name: "Git & GitHub", pct: 75, iconKey: "git", level: "Version Control & Collaborative PRs" },
@@ -152,7 +152,7 @@ export const portfolio = {
         "Trained a deep neural network pairing MobileNetV2 with CBAM attention in TensorFlow/Keras for robust gesture classification.",
         "Implemented instantaneous gesture-to-text conversion and vocalized speech synthesis to deliver fluid accessibility communication."
       ],
-      github: "https://github.com/bhavani-prasad",
+      github: "https://github.com/kbhavaniprasad/Sign-Language-To-Text-and-Speech-Conversion-1-.git",
     },
     {
       id: "api-key-manager",
@@ -177,7 +177,7 @@ export const portfolio = {
         "Enforced Role-Based Access Control (RBAC), bcrypt cryptographic key hashing, and stateless JWT token authentication.",
         "Engineered real-time audit logging in MongoDB to track key generation, usage metrics, rotation, and revocation events."
       ],
-      github: "https://github.com/bhavani-prasad",
+      github: "https://github.com/kbhavaniprasad/api-keys.git",
     },
     {
       id: "ai-voice-agent",
@@ -202,7 +202,7 @@ export const portfolio = {
         "Integrated Retell AI telephony and bidirectional audio streaming with GPT-4.1 Mini for low-latency contextual conversations.",
         "Built robust Express/Node.js REST services to store conversation logs, latency analytics, and structured call histories."
       ],
-      github: "https://github.com/bhavani-prasad",
+      github: "https://github.com/kbhavaniprasad/English-Cold-call-voice-agent.git",
     },
     {
       id: "smart-drone-agri",

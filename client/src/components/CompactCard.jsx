@@ -12,7 +12,7 @@ import { FiAward, FiFileText, FiCheckCircle, FiExternalLink, FiStar } from 'reac
  * - Subtle borders, soft shadows, rounded corners
  * - Gentle hover effect (slight lift and highlight)
  * - Tooltip on hover for full description
- * - "View" link for accessibility
+ * - "View" link for patent cards
  * - Matches existing color theme and dark/light mode
  */
 export default function CompactCard({ item, index, type = 'honor' }) {
@@ -133,15 +133,17 @@ export default function CompactCard({ item, index, type = 'honor' }) {
         {/* View Link / Tooltip Trigger */}
         {description && (
           <div className="compact-card-footer">
-            <a
-              href="#"
-              className="compact-card-view-link"
-              aria-label={`View details for ${title}`}
-              onClick={(e) => e.preventDefault()}
-            >
-              <span>View</span>
-              <FiExternalLink size={12} aria-hidden="true" />
-            </a>
+            {type === 'patent' && (
+              <a
+                href="#"
+                className="compact-card-view-link"
+                aria-label={`View details for ${title}`}
+                onClick={(e) => e.preventDefault()}
+              >
+                <span>View</span>
+                <FiExternalLink size={12} aria-hidden="true" />
+              </a>
+            )}
 
             {/* Tooltip with full description */}
             {showTooltip && !window.matchMedia('(pointer: coarse)').matches && (
