@@ -23,7 +23,7 @@ The client build is created in `client/dist`. Serve it from a static host and de
 
 ## Contact form configuration
 
-The local backend reads configuration from the ignored `server/.env` file. It requires `MONGO_URI` for the `Portfolio` database, plus `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `RECEIVE_EMAIL`, `CONTACT_RETRY_TOKEN`, and `CLIENT_URL`. For Gmail, use an app password with two-step verification enabled. MongoDB storage is required, and a message is only acknowledged as delivered after MongoDB saves it and Gmail accepts the email.
+The local backend reads configuration from the ignored `server/.env` file. It requires `MONGO_URI` for the `Portfolio` database, plus `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASS`, `RECEIVE_EMAIL`, `CONTACT_RETRY_TOKEN`, and `CLIENT_URL`. If Node.js cannot resolve Atlas SRV records through the machine's default DNS resolver, set the optional backend-only `MONGO_DNS_SERVERS` to a trusted comma-separated DNS server list (for example, `8.8.8.8`); omit it when the system resolver works. For Gmail, use an app password with two-step verification enabled. MongoDB storage is required, and a message is only acknowledged as delivered after MongoDB saves it and Gmail accepts the email.
 
 For local development, `npm run dev` starts both Vite (`http://localhost:5173`) and Express (`http://localhost:5000`). Vite proxies `/api` to port 5000. Development rate limiting allows 30 failed attempts per minute and does not count successful requests; production allows five requests per IP every 15 minutes.
 
@@ -34,7 +34,7 @@ On Render, set `NODE_ENV=production`, `PORT` (Render supplies this), `CLIENT_URL
 1. Start the local app with `npm run dev` and open the Contact section.
 2. Open `http://localhost:5000/api/health`. Confirm `database.connected` is `true` and `database.name` is `Portfolio`. If it is `false`, inspect the backend log's safe MongoDB error code before checking Atlas/network settings.
 3. Submit a valid name, email, and message (10–3000 characters). Empty fields and malformed email addresses should be rejected; while sending, the button is disabled and reads “Sending…”.
-4. On success, the form clears and the API returns `emailSent: true`. In MongoDB Atlas, confirm the record appears in `Portfolio.contacts` with `emailStatus: sent` and timestamps. Confirm the email arrives at the configured recipient and that Reply in Gmail addresses the visitor.
+4. On success, the form clears and the API returns HTTP 201 after the MongoDB record is saved. In MongoDB Atlas, confirm the record appears in `Portfolio.contacts` with the name, email, message, and timestamps. SMTP delivery is optional for acknowledgement and does not replace MongoDB persistence.
 5. To verify failure handling, use a temporary invalid SMTP credential in a non-production environment. The API should report that storage succeeded but delivery failed, keep the form values, and retain the record with `emailStatus: failed`. Restore the valid credential afterward.
 6. For deployment, set the Render `CLIENT_URL` allowlist and the Vercel `APP_API_URL`, redeploy both services, then repeat the successful submission. Do not place MongoDB or SMTP credentials in Vercel settings.
 

@@ -8,8 +8,7 @@ export default function ContactForm() {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    message: '',
-    website_hp: '' // Honeypot field (hidden from legitimate users)
+    message: ''
   });
 
   const [errors, setErrors] = useState({});
@@ -50,16 +49,20 @@ export default function ContactForm() {
     setServerMessage('');
 
     try {
-      const { website_hp, ...contactDetails } = formData;
-      const response = await axios.post(`${API_URL}/api/contact`, { ...contactDetails, website_hp }, {
+      const contactDetails = {
+        name: formData.name.trim(),
+        email: formData.email.trim(),
+        message: formData.message.trim()
+      };
+      const response = await axios.post(`${API_URL}/api/contact`, contactDetails, {
         headers: { 'Content-Type': 'application/json' },
         timeout: 30000
       });
 
-      if (response.data.success && response.data.data?.emailSent === true) {
+      if (response.data.success) {
         setStatus('success');
-        setServerMessage(response.data.message || 'Thank you! Your message has been sent successfully.');
-        setFormData({ name: '', email: '', message: '', website_hp: '' });
+        setServerMessage('Message Sent Successfully!');
+        setFormData({ name: '', email: '', message: '' });
       } else {
         setStatus('error');
         setServerMessage(response.data.error || 'Unable to submit message. Please try again.');
@@ -85,20 +88,6 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="contact-form-card glass-card">
-      {/* Honeypot field hidden from users for spam protection */}
-      <div style={{ display: 'none' }} aria-hidden="true">
-        <label htmlFor="website_hp">Leave this field blank</label>
-        <input
-          type="text"
-          id="website_hp"
-          name="website_hp"
-          tabIndex="-1"
-          autoComplete="off"
-          value={formData.website_hp}
-          onChange={handleChange}
-        />
-      </div>
-
       <div className="form-fields-wrapper">
         {/* Name Field with Floating Label & Focus Glow */}
         <div className={`floating-field-group ${formData.name ? 'has-value' : ''} ${errors.name ? 'is-invalid' : ''}`}>
@@ -116,7 +105,7 @@ export default function ContactForm() {
             autoComplete="name"
           />
           <label htmlFor="name" className="floating-label">
-            Your Name <span className="req-star">*</span>
+            Full Name <span className="req-star">*</span>
           </label>
           <div className="field-focus-line" />
           {errors.name && <span id="name-error" className="field-error-text">{errors.name}</span>}

@@ -1,4 +1,4 @@
-import 'dotenv/config';
+import './config/env.js';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -12,9 +12,6 @@ const app = express();
 
 // Render sits behind one trusted proxy. Do not trust arbitrary forwarded headers.
 if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
-
-// Establish Database Connection
-connectDB();
 
 // Security HTTP Headers with Helmet
 app.use(
@@ -63,13 +60,12 @@ app.get('/health', (req, res) => {
 });
 
 app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    status: isDBConnected() ? 'online' : 'degraded',
-    database: {
-      connected: isDBConnected(),
-      name: isDBConnected() ? mongoose.connection.name : null
-    },
-    timestamp: new Date().toISOString(),
+  const databaseConnected = isDBConnected();
+  return res.status(databaseConnected ? 200 : 503).json({
+    success: databaseConnected,
+    message: databaseConnected ? 'Portfolio API is running' : 'Portfolio API is running, but MongoDB is unavailable',
+    database: databaseConnected ? 'connected' : 'disconnected',
+    databaseName: databaseConnected ? mongoose.connection.name : null,
     uptime: process.uptime()
   });
 });
@@ -84,16 +80,36 @@ app.use(errorHandler);
 // Start Server
 const portValue = process.env.PORT || 5000;
 const PORT = Number(portValue);
-if (!Number.isInteger(PORT) || PORT < 0 || PORT > 65535) {
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
   throw new Error('PORT must be a valid TCP port number.');
 }
 
-const server = app.listen(PORT, () => {
-  console.log(`Portfolio API listening on port ${PORT} [mode: ${process.env.NODE_ENV || 'development'}].`);
-});
-server.on('error', (error) => {
+const startServer = async () => {
+  const databaseConnected = await connectDB();
+  if (!databaseConnected) {
+    console.error('MongoDB is unavailable. The API is starting in degraded mode; contact submissions will return 503.');
+  }
+
+  const server = app.listen(PORT, () => {
+    console.log(`Portfolio API listening on port ${PORT} [mode: ${process.env.NODE_ENV || 'development'}].`);
+  });
+  server.on('error', (error) => {
+    const code = typeof error.code === 'string' && /^[A-Z0-9_-]{1,40}$/i.test(error.code) ? error.code : 'unavailable';
+    console.error(`Portfolio API failed to listen on port ${PORT}; error code: ${code}.`);
+    void mongoose.disconnect().catch((disconnectError) => {
+      console.error(`MongoDB cleanup failed; error type: ${disconnectError.name || 'Error'}.`);
+    }).finally(() => { process.exitCode = 1; });
+  });
+};
+
+startServer().catch(async (error) => {
   const code = typeof error.code === 'string' && /^[A-Z0-9_-]{1,40}$/i.test(error.code) ? error.code : 'unavailable';
-  console.error(`Portfolio API failed to listen on port ${PORT}; error code: ${code}.`);
+  console.error(`Portfolio API startup failed; error type: ${error.name || 'Error'}; code: ${code}.`);
+  try {
+    await mongoose.disconnect();
+  } catch (disconnectError) {
+    console.error(`MongoDB cleanup failed; error type: ${disconnectError.name || 'Error'}.`);
+  }
   process.exitCode = 1;
 });
 

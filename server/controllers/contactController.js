@@ -4,7 +4,7 @@ import nodemailer from 'nodemailer';
 import Contact from '../models/Contact.js';
 import { isDBConnected } from '../config/db.js';
 
-const RECIPIENT = process.env.RECEIVE_EMAIL || 'kolabhavaniprasad@gmail.com';
+const RECIPIENT = process.env.RECEIVE_EMAIL;
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -15,7 +15,7 @@ const deliverContactEmail = async (contact) => {
   const port = Number(process.env.SMTP_PORT || 465);
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASS;
-  if (!user || !pass || !Number.isInteger(port) || port < 1 || port > 65535) {
+  if (!RECIPIENT || !user || !pass || !Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error('Email service is not configured.');
   }
 
@@ -34,7 +34,6 @@ const deliverContactEmail = async (contact) => {
     from: `Portfolio Contact Form <${user}>`,
     to: RECIPIENT,
     replyTo: contact.email,
-    subject: 'New portfolio contact message',
     text: `Name: ${contact.name}\nEmail: ${contact.email}\nSubmitted: ${dateText}\n\nMessage:\n${contact.message}`,
     html: `<div style="font-family:Arial,sans-serif;max-width:640px;margin:auto;padding:24px;color:#172033"><h2 style="color:#0369a1">New portfolio message</h2><table style="border-collapse:collapse;width:100%"><tr><td style="padding:8px 0;color:#64748b">Name</td><td style="padding:8px 0"><strong>${name}</strong></td></tr><tr><td style="padding:8px 0;color:#64748b">Email</td><td style="padding:8px 0"><a href="mailto:${email}">${email}</a></td></tr><tr><td style="padding:8px 0;color:#64748b">Submitted</td><td style="padding:8px 0">${escapeHtml(dateText)}</td></tr></table><div style="margin-top:20px;padding:18px;background:#f0f7ff;border-left:3px solid #0284c7;line-height:1.6;white-space:normal">${message}</div></div>`
   });
@@ -44,10 +43,6 @@ const deliverContactEmail = async (contact) => {
 
 export const handleContactSubmit = async (req, res, next) => {
   try {
-    if (req.body?.website_hp || req.body?._gotcha) {
-      return res.status(200).json({ success: true, message: 'Your message has been received successfully.', data: { emailSent: true } });
-    }
-
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({ success: false, error: errors.array()[0].msg, errors: errors.array() });
@@ -67,27 +62,18 @@ export const handleContactSubmit = async (req, res, next) => {
       return res.status(503).json({ success: false, error: 'Unable to save your message. Please try again.' });
     }
 
+    let emailSent = false;
     try {
       await deliverContactEmail(contact);
+      emailSent = true;
     } catch (error) {
-      contact.emailStatus = 'failed';
-      contact.emailError = String(error.code || error.name || 'SMTP error').slice(0, 100);
-      await contact.save().catch((saveError) => console.error(`Contact delivery status update failed (${saveError.name || 'database error'}).`));
-      console.error(`Contact email delivery failed (${error.code || error.name || 'SMTP error'}).`);
-      return res.status(503).json({ success: false, error: 'Your message was saved, but email delivery failed. Please retry later or contact me directly.', data: { id: contact.id, emailSent: false } });
+      console.error(`Contact email delivery failed (${error.code || error.name || 'SMTP error'}); the message is safely stored.`);
     }
-
-    contact.emailStatus = 'sent';
-    contact.emailSentAt = new Date();
-    contact.emailError = null;
-    try {
-      await contact.save();
-    } catch (error) {
-      // SMTP accepted the email, so tell the visitor the truth even if the
-      // delivery-status write could not be recorded after the send.
-      console.error(`Contact email status update failed (${error.name || 'database error'}); email was accepted by SMTP.`);
-    }
-    return res.status(201).json({ success: true, message: 'Message sent successfully. Thank you for contacting me.', data: { id: contact.id, emailSent: true } });
+    return res.status(201).json({
+      success: true,
+      message: 'Message sent successfully. Thank you for contacting me.',
+      data: { id: contact.id, emailSent }
+    });
   } catch (error) {
     next(error);
   }

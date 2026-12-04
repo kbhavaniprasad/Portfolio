@@ -11,14 +11,16 @@ let listenersRegistered = false;
 const CONTACT_DATABASE = 'Portfolio';
 const CONTACT_COLLECTION = 'contacts';
 
-const getSafeErrorCode = (error) => {
+const getSafeErrorDetails = (error) => {
   const pending = [error];
   const seen = new Set();
   while (pending.length) {
     const current = pending.shift();
     if (!current || typeof current !== 'object' || seen.has(current)) continue;
     seen.add(current);
-    if (typeof current.code === 'string' || typeof current.code === 'number') return String(current.code);
+    if (typeof current.code === 'string' || typeof current.code === 'number') {
+      return { code: String(current.code), syscall: current.syscall };
+    }
     if (current.cause) pending.push(current.cause);
     if (current.reason) {
       pending.push(current.reason);
@@ -28,11 +30,21 @@ const getSafeErrorCode = (error) => {
       }
     }
   }
-  return 'unavailable';
+  return { code: 'unavailable', syscall: undefined };
 };
 
 const logConnectionFailure = (error) => {
-  console.error(`MongoDB connection failed; error type: ${error?.name || 'Error'}; code: ${getSafeErrorCode(error)}.`);
+  const { code, syscall } = getSafeErrorDetails(error);
+  console.error(`MongoDB connection failed; error type: ${error?.name || 'Error'}; code: ${code}${syscall ? `; operation: ${syscall}` : ''}.`);
+  if (code === 'ECONNREFUSED' && syscall === 'querySrv') {
+    console.error('Node.js could not query the MongoDB Atlas SRV record. Check the DNS resolver configured for Node.js; this failure occurs before MongoDB authentication or the Atlas IP access list is checked.');
+  } else if (code === '18' || error?.codeName === 'AuthenticationFailed') {
+    console.error('MongoDB rejected authentication. Verify the Atlas database username and password, and URL-encode reserved characters in the password.');
+  } else if (code === 'ECONNREFUSED') {
+    console.error('The MongoDB TCP connection was refused. Verify Atlas cluster availability and outbound network access to TCP port 27017.');
+  } else if (error?.name === 'MongooseServerSelectionError') {
+    console.error('Mongoose could not select an Atlas server. Check DNS resolution, cluster status, and network access to the Atlas hosts.');
+  }
 };
 
 /**
@@ -48,7 +60,19 @@ const connectDB = async () => {
   const connUri = process.env.MONGO_URI;
 
   if (!connUri) {
-    console.error('MONGO_URI is not configured; contact submissions will return 503 until it is set.');
+    console.error('MONGO_URI is not configured; backend startup requires an Atlas connection string.');
+    return false;
+  }
+
+  let parsedUri;
+  try {
+    parsedUri = new URL(connUri);
+  } catch {
+    console.error('MONGO_URI is not a valid MongoDB connection string.');
+    return false;
+  }
+  if (!['mongodb:', 'mongodb+srv:'].includes(parsedUri.protocol) || !parsedUri.hostname) {
+    console.error('MONGO_URI must use mongodb:// or mongodb+srv:// and include a hostname.');
     return false;
   }
 
@@ -77,10 +101,11 @@ const connectDB = async () => {
       await mongoose.connect(connUri, {
         dbName: CONTACT_DATABASE,
         serverSelectionTimeoutMS: 10000,
+        connectTimeoutMS: 10000,
         socketTimeoutMS: 45000
       });
       isConnected = true;
-      console.log(`MongoDB connected successfully; database: ${mongoose.connection.name}; collection: ${CONTACT_COLLECTION}.`);
+      console.log(`MongoDB Connected successfully; database: ${mongoose.connection.name}; collection: ${CONTACT_COLLECTION}.`);
       return true;
     } catch (error) {
       isConnected = false;
