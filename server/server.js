@@ -21,7 +21,7 @@ app.use(
 );
 
 // CORS Configuration
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173' || 'https://portfolio-hazel-ten-ln84rmx6u3.vercel.app/')
   .split(',')
   .map((origin) => origin.trim())
   .filter(Boolean);
