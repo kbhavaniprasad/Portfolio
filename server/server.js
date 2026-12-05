@@ -21,22 +21,51 @@ app.use(
 );
 
 // CORS Configuration
-const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173' || 'https://portfolio-hazel-ten-ln84rmx6u3.vercel.app/')
+const requiredOrigins = [
+  'https://portfolio-hazel-ten-ln84rmx6u3.vercel.app',
+  'http://localhost:5173'
+];
+const configuredOrigins = (process.env.CLIENT_URL || '')
   .split(',')
   .map((origin) => origin.trim())
-  .filter(Boolean);
+  .filter(Boolean)
+  .map((origin) => {
+    let parsedOrigin;
+    try {
+      parsedOrigin = new URL(origin);
+    } catch {
+      throw new Error('CLIENT_URL must contain comma-separated HTTP(S) origins.');
+    }
+
+    if (
+      !['http:', 'https:'].includes(parsedOrigin.protocol) ||
+      parsedOrigin.username ||
+      parsedOrigin.password ||
+      parsedOrigin.pathname !== '/' ||
+      parsedOrigin.search ||
+      parsedOrigin.hash
+    ) {
+      throw new Error('CLIENT_URL must contain comma-separated HTTP(S) origins, without paths or credentials.');
+    }
+    return parsedOrigin.origin;
+  });
+const allowedOrigins = new Set([...requiredOrigins, ...configuredOrigins]);
 
 app.use(
   cors({
     origin: (origin, callback) => {
       // Allow requests with no origin (like mobile apps, curl, or Postman)
       if (!origin) return callback(null, true);
-      if (allowedOrigins.includes(origin) || (process.env.NODE_ENV !== 'production' && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) {
+      if (allowedOrigins.has(origin) || (process.env.NODE_ENV !== 'production' && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))) {
         return callback(null, true);
       }
-      return callback(new Error('Blocked by CORS policy'));
+      const error = new Error('Origin not allowed by CORS.');
+      error.statusCode = 403;
+      return callback(error);
     },
-    methods: ['GET', 'POST', 'OPTIONS']
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+    optionsSuccessStatus: 204
   })
 );
 
